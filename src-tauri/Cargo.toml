@@ -1,0 +1,64 @@
+[package]
+name = "edm"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "NoedM — Not Original Epic Download Manager: desktop download manager for Epic Games titles"
+license = "GPL-3.0-or-later"
+publish = false
+default-run = "edm"
+
+[lib]
+name = "edm"
+path = "src/lib.rs"
+
+[[bin]]
+name = "edm-poc"
+path = "src/bin/edm-poc.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+anyhow = "1.0"
+thiserror = "2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+regex = "1.13"
+clap = { version = "4.6", features = ["derive"] }
+tokio = { version = "1.54", features = [
+    "rt-multi-thread",
+    "net",
+    "io-util",
+    "sync",
+    "time",
+    "macros",
+    "fs",
+    "signal",
+] }
+nix = { version = "0.32", features = ["signal", "process"] }
+libc = "0.2"
+sha2 = "0.11"
+hex = "0.4"
+log = "0.4"
+env_logger = "0.11"
+# Hermetic SQLite (bundled amalgamation), no system dependency.
+rusqlite = { version = "0.40", features = ["bundled"] }
+# Rejects a second core process; registered first, before any other plugin.
+# Pinned below 2.5: that line requires rustc 1.90, above this crate's 1.85 MSRV.
+tauri-plugin-single-instance = "~2.4"
+# WebKitGTK denies `navigator.clipboard.writeText`, so the webview writes
+# through the Rust clipboard instead. Pinned below 2.4 for the same MSRV reason.
+tauri-plugin-clipboard-manager = "~2.3"
+# Desktop notifications on terminal job states. 2.3.3 declares
+# rust-version 1.77.2, below this crate's 1.85 MSRV; 3.x alphas require newer.
+tauri-plugin-notification = "~2.3"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
+
+[dev-dependencies]
+tempfile = "3.27"

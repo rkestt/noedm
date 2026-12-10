@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDM — Downloads (design mockup)</title>
+<style>
+:root{
+  --bg:#14171B; --surface:#1B1F24; --surface-2:#22272E; --surface-3:#2B3139;
+  --border:#323941; --border-strong:#3E4650;
+  --text:#E7ECF1; --text-2:#AEB7C2; --text-3:#8B95A0;
+  --accent:#C99A54; --accent-fg:#14171B; --accent-soft:rgba(201,154,84,.16);
+  --ok:#79A86B; --info:#6E93B8; --err:#C4655B; --neutral:#7A848F;
+  --grid:rgba(127,140,150,.12);
+  --r-sm:3px; --r:5px;
+  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;line-height:1.35;-webkit-font-smoothing:antialiased}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--text-3)}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.window{display:flex;flex-direction:column;min-height:100vh;border-left:1px solid var(--border);border-right:1px solid var(--border)}
+.hdr{display:flex;align-items:center;gap:20px;padding:0 20px;height:46px;background:var(--surface);border-bottom:1px solid var(--border);flex:none}
+.wordmark{font-family:var(--mono);font-weight:700;letter-spacing:.14em;font-size:14px}
+.wordmark small{display:block;font-family:var(--sans);font-weight:400;letter-spacing:0;font-size:10px;color:var(--text-3)}
+nav{display:flex;gap:2px;height:100%}
+nav a{display:flex;align-items:center;padding:0 12px;color:var(--text-2);text-decoration:none;font-size:12px;border-bottom:2px solid transparent}
+nav a.active{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm);font-size:11px;color:var(--text-2)}
+.chip .d{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.sample-chip{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--accent);border:1px dashed var(--accent);padding:4px 8px;border-radius:var(--r-sm)}
+.content{max-width:1360px;margin:0;padding:14px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-size:11px;letter-spacing:.12em;color:var(--text-2);font-weight:600}
+.sec-sub{color:var(--text-3);font-size:11px}
+.btn{background:var(--surface-2);color:var(--text);border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:6px 12px;font-size:12px}
+.btn:hover{background:var(--surface-3)}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+.btn.danger{color:var(--err);border-color:var(--err)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:var(--r-sm);font-family:var(--mono);font-size:10px;letter-spacing:.04em;border:1px solid var(--border);background:var(--surface-2);color:var(--text-2)}
+.badge .d{width:7px;height:7px;border-radius:50%;background:var(--neutral)}
+.b-downloading{color:var(--accent);border-color:var(--accent)} .b-downloading .d{background:var(--accent)}
+.b-queued .d{background:var(--neutral)}
+.b-paused{color:var(--info);border-color:var(--info)} .b-paused .d{background:var(--info)}
+.hero .rowA{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.job-title{font-size:15px;font-weight:600}
+.job-meta{font-size:11px;color:var(--text-3)}
+.hero-actions{margin-left:auto;display:flex;gap:8px}
+.hero .rowB{display:flex;align-items:center;gap:16px;margin-top:12px}
+.pct{font-family:var(--mono);font-size:30px;font-variant-numeric:tabular-nums;line-height:1;min-width:120px}
+.pct small{font-size:16px;color:var(--text-3)}
+.bar{flex:1;height:9px;background:var(--surface-3);border:1px solid var(--border);border-radius:2px;overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--accent);width:24.97%}
+.bytes{font-family:var(--mono);font-size:12px;color:var(--text-2);white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.tile{padding:0 12px;border-left:1px solid var(--border)}
+.tile:first-child{padding-left:0;border-left:0}
+.tile .lab{font-size:10px;letter-spacing:.1em;color:var(--text-3);text-transform:uppercase}
+.tile .val{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:19px;margin-top:3px}
+.tile .val.sm{font-size:15px}
+.tile .unit{font-size:11px;color:var(--text-3);margin-left:3px}
+.tile-cap{display:flex;align-items:center;gap:6px;margin-top:5px;font-family:var(--mono);font-size:9px;letter-spacing:.04em;color:var(--text-3);text-transform:uppercase}
+.tile-cap .u{color:var(--err)}
+.pdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.p-measured{background:var(--accent)} .p-engine{background:var(--info)} .p-approx{background:transparent;border:1.5px solid var(--text-2)} .p-unavail{background:transparent;border:1.5px solid var(--err)}
+.mid{display:grid;grid-template-columns:minmax(320px,360px) 1fr;gap:10px;align-items:stretch}
+.charts{display:flex;flex-direction:column;gap:10px}
+.chart{flex:1;display:flex;flex-direction:column}
+.rate-now{display:flex;align-items:baseline;gap:8px}
+.rate-now .big{font-family:var(--mono);font-size:22px;font-variant-numeric:tabular-nums}
+.rate-now .cap{font-size:10px;letter-spacing:.08em;color:var(--text-3);text-transform:uppercase}
+.mbps{margin-top:2px;font-family:var(--mono);font-size:11px;color:var(--text-3)}
+.mbps b{color:var(--text-2)}
+.slider-wrap{margin-top:14px}
+input[type=range]{width:100%;accent-color:var(--accent);height:20px;margin:0;cursor:pointer}
+.scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--text-3)}
+.num-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.field{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text-2)}
+.num-box{display:flex;align-items:center;background:var(--surface-2);border:1px solid var(--border-strong);border-radius:var(--r-sm);padding:0 8px}
+.num-box input{width:82px;background:transparent;border:0;color:var(--text);font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums;padding:6px 0;outline:none}
+.num-box span{font-family:var(--mono);font-size:11px;color:var(--text-3)}
+.rate-hint{min-height:13px;font-size:10px;color:var(--err);margin-top:4px}
+.note{margin-top:12px;padding:9px 10px;background:var(--surface-2);border:1px solid var(--border);border-left:2px solid var(--accent);border-radius:var(--r-sm);font-size:11px;color:var(--text-2);line-height:1.5}
+.note b{color:var(--text)}
+.chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.chart-head .lab{font-size:11px;letter-spacing:.1em;color:var(--text-2);font-weight:600}
+.chart-head .cv{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+.chart-head .cv small{font-size:10px;color:var(--text-3)}
+.chart svg{width:100%;height:96px;display:block;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-sm)}
+.chart-foot{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--text-3);margin-top:5px}
+.grid{stroke:var(--grid);stroke-width:1}
+.grid.v{stroke-dasharray:2 4}
+.area{fill:var(--accent-soft)}
+.area.dim{fill:rgba(201,154,84,.07)}
+.line{fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round}
+.live-dot{fill:var(--accent)}
+.axistext{fill:var(--text-3);font-family:var(--mono);font-size:9px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;font-size:10px;letter-spacing:.08em;color:var(--text-3);text-transform:uppercase;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border)}
+td{padding:9px 8px;border-bottom:1px solid var(--border);color:var(--text-2)}
+tr:last-child td{border-bottom:0}
+td.name{color:var(--text);font-weight:600}
+td .mini{height:5px;background:var(--surface-3);border-radius:2px;width:90px;overflow:hidden;display:inline-block;vertical-align:middle}
+td .mini i{display:block;height:100%;width:62%;background:var(--neutral)}
+.row-actions{display:flex;gap:6px;justify-content:flex-end}
+.iconbtn{background:transparent;border:1px solid var(--border);color:var(--text-2);border-radius:var(--r-sm);width:24px;height:22px;font-size:11px}
+.queue-note{margin-top:10px;font-size:11px;color:var(--text-3)}
+.statusbar{margin-top:auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:0 20px;height:34px;background:var(--surface);border-top:1px solid var(--border);font-family:var(--mono);font-size:10px;color:var(--text-3);flex:none}
+.statusbar .grp{display:flex;align-items:center;gap:8px}
+.statusbar .grp b{color:var(--text-2)}
+.plegend{display:flex;gap:12px;margin-left:auto;flex-wrap:wrap}
+.plegend span{display:inline-flex;align-items:center;gap:5px}
+@media (max-width:1080px){
+  .mid{grid-template-columns:1fr}
+  .tiles{grid-template-columns:repeat(3,1fr);row-gap:12px}
+  .tile:nth-child(4){padding-left:0;border-left:0}
+  .queue-op{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="window">
+
+  <header class="hdr">
+    <div class="wordmark">EDM<small>EpicDownloadManager</small></div>
+    <nav aria-label="Primary">
+      <a href="#" class="active" aria-current="page">Downloads</a>
+      <a href="#">Library</a>
+      <a href="#">History</a>
+      <a href="#">Settings</a>
+    </nav>
+    <div class="hdr-right">
+      <span class="chip"><span class="d"></span>Legendary 0.21.1 · Heroic Companion</span>
+      <span class="sample-chip" title="All values are sample data">SAMPLE DATA</span>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <!-- ACTIVE JOB HERO -->
+    <section class="panel hero" aria-label="Active download">
+      <div class="rowA">
+        <span class="job-title">Fortnite</span>
+        <span class="job-meta">Update · 24.2 GiB · Windows</span>
+        <span class="badge b-downloading"><span class="d"></span>DOWNLOADING</span>
+        <div class="hero-actions">
+          <button class="btn" type="button">Pause</button>
+          <button class="btn danger" type="button">Cancel</button>
+        </div>
+      </div>
+      <div class="rowB">
+        <div class="pct">24.97<small>%</small></div>
+        <div class="bar" role="progressbar" aria-label="Installation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24.97" aria-valuetext="24.97 percent, 13.8 of 24.2 gibibytes"><i></i></div>
+        <div class="bytes">13.8 GiB of ~24.2 GiB</div>
+      </div>
+      <div class="tiles">
+        <div class="tile">
+          <div class="lab">Current speed</div>
+          <div class="val">1.89<span class="unit">MB/s</span></div>
+          <div class="tile-cap"><span class="pdot p-measured"></span>MEASURED · proxy</div>
+        </div>
+        <div class="tile">
+          <div class="lab">Avg speed</div>
+          <div class="val sm">1.74<span class="unit">MB/s</span></div>
+          <div class="tile-cap"><span class="pdot p-measured"></span>MEASURED · derived</div>
+        </div>
+        <div class="tile">
+          <div class="lab">Peak speed</div>
+          <div class="val sm">2.31<span class="unit">MB/s</span></div>
+          <div class="tile-cap"><span class="pdot p-measured"></span>MEASURED · derived</div>
+        </div>
+        <div class="tile">
+          <div class="lab">ETA remaining</div>
+          <div class="val sm">~1h 35m</div>
+          <div class="tile-cap"><span class="pdot p-engine"></span>ENGINE · stderr</div>
+        </div>
+        <div class="tile">
+          <div class="lab">Active workers</div>
+          <div class="val sm">12</div>
+          <div class="tile-cap"><span class="pdot p-approx"></span>APPROX · /proc</div>
+        </div>
+        <div class="tile">
+          <div class="lab">Disk read</div>
+          <div class="val sm">—</div>
+          <div class="tile-cap"><span class="pdot p-unavail"></span><span class="u">UNAVAILABLE · proc_unreadable</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIMITER + CHARTS -->
+    <div class="mid">
+      <section class="panel" aria-label="Bandwidth limit">
+        <div class="sec-head"><span class="sec-title">BANDWIDTH LIMIT</span><span class="sec-sub">FR-05 · global</span></div>
+        <div class="rate-now"><span class="big" id="rateBig">4.0 MB/s</span><span class="cap">current cap</span></div>
+        <div class="mbps" id="mbps">≈ <b>32.0 Mbps</b> (megabits per second)</div>
+        <div class="slider-wrap">
+          <input type="range" id="rateSlider" min="0" max="1000" step="1" value="442"
+                 aria-label="Bandwidth limit (logarithmic), MB per second" aria-valuetext="4.0 MB/s, 32 Mbps">
+          <div class="scale"><span>0.05</span><span>1</span><span>5</span><span>10</span><span>25</span><span>50</span><span>1000</span></div>
+        </div>
+        <div class="num-row">
+          <label class="field" for="rateNum">Limit
+            <span class="num-box"><input type="number" id="rateNum" min="0.05" max="1000" step="0.1" value="4.0" inputmode="decimal" aria-describedby="mbps"><span>MB/s</span></span>
+          </label>
+          <span class="muted" style="font-size:10px">min 0.05 · max 1000</span>
+        </div>
+        <div class="rate-hint" id="rateHint" aria-live="polite"></div>
+        <div class="note"><b>Applies to all workers.</b> Global limit shared by every download worker. Changes apply live to the running job — no restart. While a job is paused the limit stays editable and applies on resume.</div>
+      </section>
+
+      <div class="charts">
+        <section class="panel chart" aria-label="Network activity">
+          <div class="chart-head">
+            <span class="lab">NETWORK <span class="pdot p-measured" style="vertical-align:middle"></span></span>
+            <span class="cv">1.89 <small>MB/s ↓</small></span>
+          </div>
+          <svg id="netSvg" viewBox="0 0 600 96" preserveAspectRatio="none" role="img" aria-label="Network download speed over the last 5 minutes. Current 1.89 MB per second, measured via proxy counters."></svg>
+          <div class="chart-foot"><span>−5 min → now</span><span>scale 0–4 MB/s · 1 s sample · 2 Hz</span></div>
+        </section>
+        <section class="panel chart" aria-label="Disk write activity">
+          <div class="chart-head">
+            <span class="lab">DISK WRITE <span class="pdot p-approx" style="vertical-align:middle"></span></span>
+            <span class="cv">2.40 <small>MB/s ▸</small></span>
+          </div>
+          <svg id="diskSvg" viewBox="0 0 600 96" preserveAspectRatio="none" role="img" aria-label="Disk write speed over the last 5 minutes, approximate. Current 2.40 MB per second."></svg>
+          <div class="chart-foot"><span>−5 min → now</span><span>scale 0–8 MB/s · approximate (/proc)</span></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- QUEUE (one job, paused specimen) -->
+    <section class="panel" aria-label="Download queue">
+      <div class="sec-head"><span class="sec-title">QUEUE</span><span class="sec-sub">1 job · single active slot (FR-03)</span></div>
+      <table>
+        <thead><tr><th style="width:34px">#</th><th>Game</th><th class="queue-op">Operation</th><th>Size</th><th>State</th><th>Progress</th><th style="text-align:right">Actions</th></tr></thead>
+        <tbody><tr>
+          <td class="mono">1</td>
+          <td class="name">Rocket League</td>
+          <td class="queue-op">Update</td>
+          <td class="mono">18.4 GiB</td>
+          <td><span class="badge b-paused"><span class="d"></span>PAUSED</span></td>
+          <td><span class="mini"><i></i></span> <span class="mono muted">62.0%</span></td>
+          <td><div class="row-actions">
+            <button class="btn primary" type="button">Resume</button>
+            <button class="iconbtn" type="button" title="Remove from queue" aria-label="Remove">✕</button>
+          </div></td>
+        </tr></tbody>
+      </table>
+      <div class="queue-note">Paused specimen: progress frozen, graphs flatlined, no traffic shaped, limiter stays live.</div>
+    </section>
+
+  </main>
+
+  <footer class="statusbar">
+    <div class="grp"><span class="chip" style="padding:2px 7px"><span class="d"></span>Engine OK</span> config free · lock clear</div>
+    <div class="grp"><b>Proxy attached</b> · exact byte accounting</div>
+    <div class="grp">1 s sample · 2 Hz · 5 min window</div>
+    <div class="grp">SAMPLE DATA — static mockup</div>
+    <div class="plegend" aria-label="Metric provenance legend">
+      <span><i class="pdot p-measured"></i>measured</span>
+      <span><i class="pdot p-engine"></i>engine_reported</span>
+      <span><i class="pdot p-approx"></i>approximate</span>
+      <span><i class="pdot p-unavail"></i>unavailable + reason</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+/* Inline SVG charts — deterministic sample data, no external assets. */
+(function(){
+  function series(n,base,amp,seed){
+    var s=seed>>>0,out=[];
+    for(var i=0;i<n;i++){
+      s=(Math.imul(s,1664525)+1013904223)>>>0;
+      var r=s/4294967296, wave=Math.sin(i/5+seed)*0.5+Math.sin(i/13+seed)*0.5;
+      out.push(Math.max(0.05, base+amp*(r-0.5)+amp*0.35*wave));
+    }
+    return out;
+  }
+  function build(svg,data,max,dim){
+    var W=600,H=96,padT=8,padB=14;
+    var x=function(i){return i*W/(data.length-1)};
+    var y=function(v){return H-padB-(v/max)*(H-padT-padB)};
+    var g='';
+    [0,0.5,1].forEach(function(f){g+='<line class="grid" x1="0" y1="'+(padT+f*(H-padT-padB))+'" x2="'+W+'" y2="'+(padT+f*(H-padT-padB))+'"/>';});
+    [0.25,0.5,0.75].forEach(function(f){g+='<line class="grid v" x1="'+(f*W)+'" y1="0" x2="'+(f*W)+'" y2="'+(H-padB)+'"/>';});
+    var line='M '+x(0).toFixed(1)+' '+y(data[0]).toFixed(1);
+    for(var i=1;i<data.length;i++) line+=' L '+x(i).toFixed(1)+' '+y(data[i]).toFixed(1);
+    var area=line+' L '+W+' '+(H-padB)+' L 0 '+(H-padB)+' Z', last=data.length-1;
+    svg.innerHTML=g+
+      '<path class="area'+(dim?' dim':'')+'" d="'+area+'"/>'+
+      '<path class="line" d="'+line+'"/>'+
+      '<circle class="live-dot" cx="'+x(last).toFixed(1)+'" cy="'+y(data[last]).toFixed(1)+'" r="2.6"/>'+
+      '<text class="axistext" x="3" y="11">'+max+' MB/s</text>';
+  }
+  var net=series(60,1.85,0.9,7); net[net.length-1]=1.89;
+  var disk=series(60,2.6,1.8,29); disk[disk.length-1]=2.40;
+  build(document.getElementById('netSvg'),net,4,false);
+  build(document.getElementById('diskSvg'),disk,8,true);
+})();
+
+/* Limiter: slider + numeric input stay in sync; unit conversion shown. */
+(function(){
+  var MIN=0.05,MAX=1000,RATIO=MAX/MIN;
+  var slider=document.getElementById('rateSlider'), num=document.getElementById('rateNum');
+  var big=document.getElementById('rateBig'), mbps=document.getElementById('mbps'), hint=document.getElementById('rateHint');
+  var v=4.0;
+  function pos(x){return 1000*Math.log(x/MIN)/Math.log(RATIO)}
+  function val(p){return MIN*Math.pow(RATIO,p/1000)}
+  function nice(x){if(x<1)return Math.round(x*20)/20; if(x<10)return Math.round(x*10)/10; return Math.round(x*2)/2}
+  function fmt(x){return x.toFixed(x<1?2:1)}
+  function render(skipNum){
+    big.textContent=fmt(v)+' MB/s';
+    if(!skipNum) num.value=fmt(v);
+    slider.value=pos(v).toFixed(0);
+    mbps.innerHTML='≈ <b>'+(v*8).toFixed(1)+' Mbps</b> (megabits per second)';
+    slider.setAttribute('aria-valuetext',fmt(v)+' MB/s, '+(v*8).toFixed(1)+' Mbps');
+  }
+  slider.addEventListener('input',function(){v=nice(val(parseFloat(slider.value)));render(false)});
+  num.addEventListener('input',function(){
+    var x=parseFloat(num.value);
+    if(num.value===''||isNaN(x)){hint.textContent='Enter a number in MB/s';return;}
+    if(x<MIN||x>MAX){hint.textContent=(x<MIN?'Minimum 0.05':'Maximum 1000')+' MB/s — clamped on commit';return;}
+    hint.textContent=''; v=x; render(true); /* don't rewrite the field mid-typing */
+  });
+  num.addEventListener('change',function(){
+    var x=parseFloat(num.value);
+    if(isNaN(x)){num.value=fmt(v);hint.textContent='';return;}
+    v=Math.min(MAX,Math.max(MIN,x)); hint.textContent=''; render(false);
+  });
+  render(false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+/* NoedM design tokens — mirrors docs/design/downloads-mockup.html and docs/design/UI.md.
+   Dark-first; light path swaps the same variable names. One accent (muted copper). */
+:root,
+:root[data-theme="dark"] {
+  --bg: #14171b;
+  --surface: #1b1f24;
+  --surface-2: #22272e;
+  --surface-3: #2b3139;
+  --border: #323941;
+  --border-strong: #3e4650;
+  --text: #e7ecf1;
+  --text-2: #aeb7c2;
+  --text-3: #8b95a0;
+  --accent: #c99a54;
+  --accent-fg: #14171b;
+  --accent-soft: rgba(201, 154, 84, 0.16);
+  --accent-soft-2: rgba(201, 154, 84, 0.07);
+  --ok: #79a86b;
+  --info: #6e93b8;
+  /* Lightened for text on --surface-2: #c4655b was 3.83:1, this is ≥4.5:1. */
+  --err: #d1786c;
+  --neutral: #7a848f;
+  --grid: rgba(127, 140, 150, 0.12);
+  --r-sm: 3px;
+  --r: 5px;
+  --r-lg: 6px;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #eef0f2;
+  --surface: #ffffff;
+  --surface-2: #f4f6f8;
+  --surface-3: #e8ecf0;
+  --border: #d8dde3;
+  --border-strong: #c4cbd3;
+  --text: #1b2026;
+  --text-2: #4a545f;
+  --text-3: #6e7883;
+  --accent: #8a6118;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(138, 97, 24, 0.13);
+  --accent-soft-2: rgba(138, 97, 24, 0.06);
+  --ok: #3e7a47;
+  --info: #3e668c;
+  --err: #a23c33;
+  --neutral: #6e7883;
+  --grid: rgba(60, 70, 80, 0.12);
+  color-scheme: light;
+}
+
+/* Base */
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+}
+#app {
+  height: 100%;
+}
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--text-3);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button {
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease;
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+/* Cold-start skeleton blocks (indeterminate; opacity pulse only). */
+.skel {
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  animation: skel-pulse 1.2s ease-in-out infinite;
+}
+@keyframes skel-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ===== Shared primitives (global; components add scoped layout) ===== */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 16px;
+}
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.sec-title {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--text-2);
+  font-weight: 600;
+}
+.sec-sub {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--text-3);
+}
+
+.btn {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  padding: 6px 12px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.btn:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.btn.danger {
+  color: var(--err);
+  border-color: var(--err);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Status = label + dot; hue is only a secondary cue. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.badge .d {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--neutral);
+  flex: none;
+}
+.badge.b-accent {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.badge.b-accent .d {
+  background: var(--accent);
+}
+.badge.b-info {
+  color: var(--info);
+  border-color: var(--info);
+}
+.badge.b-info .d {
+  background: var(--info);
+}
+.badge.b-ok {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+.badge.b-ok .d {
+  background: var(--ok);
+}
+.badge.b-err {
+  color: var(--err);
+  border-color: var(--err);
+}
+.badge.b-err .d {
+  background: var(--err);
+}
+
+.note {
+  margin-top: 10px;
+  padding: 9px 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  border-radius: var(--r-sm);
+  font-size: 11px;
+  color: var(--text-2);
+  line-height: 1.5;
+}
+.note.soft {
+  border-left-color: var(--info);
+  color: var(--text-3);
+}
+.note b {
+  color: var(--text);
+}
+
+/* Provenance marker (rendered by ProvenanceTag).
+   24x24 hit area; the visible dot is a 9px ::after so the target is usable. */
+.prov-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.prov {
+  position: relative;
+  border: 0;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  margin: -7px 0;
+  background: transparent;
+  cursor: help;
+  flex: none;
+}
+.prov::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+.prov.dot-measured::after {
+  background: var(--accent);
+}
+.prov.dot-engine::after {
+  background: var(--info);
+}
+.prov.dot-approx::after {
+  background: transparent;
+  border: 1.5px solid var(--text-2);
+}
+.prov.dot-unavail::after {
+  background: transparent;
+  border: 1.5px solid var(--err);
+}
+.prov-cap {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.prov-pop {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: 240px;
+  max-width: min(240px, 80vw);
+  padding: 9px 11px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  color: var(--text-2);
+  font-family: var(--sans);
+  font-size: 11px;
+  line-height: 1.45;
+  z-index: 30;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease;
+}
+.prov-wrap:hover .prov-pop,
+.prov-wrap:focus-within .prov-pop {
+  opacity: 1;
+  visibility: visible;
+}
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  button:active:not(:disabled) {
+    transform: none !important;
+  }
+}
