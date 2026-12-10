@@ -6,7 +6,7 @@ Lightweight desktop download manager for Epic Games titles, built around the Leg
 download engine. Focused on download performance, reliability, observability, and granular
 user control rather than launcher features.
 
-Status: Phase 0 — research and validation.
+Status: v0.1.0 released (2026-12-10) — Linux AppImage and .deb on GitHub Releases.
 
 ## Docs
 
