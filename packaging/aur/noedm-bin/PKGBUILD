@@ -10,7 +10,7 @@ depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'openssl' 'librsvg')
 provides=('noedm')
 conflicts=('noedm')
 source=("NoedM_${pkgver}_amd64.AppImage::https://github.com/rkestt/noedm/releases/download/v${pkgver}/NoedM_${pkgver}_amd64.AppImage")
-sha256sums=('88bec51d3bbdd69f2cf2ee475aff5acde91c2f58b614c959c1e210bd021697a3')
+sha256sums=('797241147a4ced1c46588c78fb03479d9d1bda9bb942481b54d8442b4ff05d36')
 
 package() {
   install -Dm755 "${srcdir}/NoedM_${pkgver}_amd64.AppImage" "${pkgdir}/usr/lib/noedm/NoedM.AppImage"
