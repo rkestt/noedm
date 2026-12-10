@@ -1,0 +1,37 @@
+# Maintainer: rkestt
+pkgname=noedm-bin
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="NoedM — Not Original Epic Download Manager: bandwidth-limited Epic Games downloads on Linux (Heroic companion, Tauri/Rust)"
+arch=('x86_64')
+url="https://github.com/rkestt/noedm"
+license=('GPL-3.0-or-later')
+depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'openssl' 'librsvg')
+provides=('noedm')
+conflicts=('noedm')
+source=("NoedM_${pkgver}_amd64.AppImage::https://github.com/rkestt/noedm/releases/download/v${pkgver}/NoedM_${pkgver}_amd64.AppImage")
+sha256sums=('35cd043b625a9baff0fc9d70133c358cf2a130eddd68fb864159e738aac43990')
+
+package() {
+  install -Dm755 "${srcdir}/NoedM_${pkgver}_amd64.AppImage" "${pkgdir}/usr/lib/noedm/NoedM.AppImage"
+  install -dm755 "${pkgdir}/usr/bin"
+  ln -s "/usr/lib/noedm/NoedM.AppImage" "${pkgdir}/usr/bin/noedm"
+
+  cd "${srcdir}"
+  ./NoedM_${pkgver}_amd64.AppImage --appimage-extract >/dev/null 2>&1
+  install -Dm644 "squashfs-root/usr/share/icons/hicolor/512x512/apps/edm.png" \
+    "${pkgdir}/usr/share/icons/hicolor/512x512/apps/noedm.png"
+
+  install -Dm644 /dev/null "${pkgdir}/usr/share/applications/noedm.desktop"
+  cat > "${pkgdir}/usr/share/applications/noedm.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=NoedM
+Comment=Not Original Epic Download Manager
+Exec=noedm
+Icon=noedm
+Categories=Game;Utility;
+Terminal=false
+StartupWMClass=edm
+DESKTOP
+}

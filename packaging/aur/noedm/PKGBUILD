@@ -1,0 +1,36 @@
+# Maintainer: rkestt
+pkgname=noedm
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="NoedM — Not Original Epic Download Manager: bandwidth-limited Epic Games downloads on Linux (Heroic companion, Tauri/Rust)"
+arch=('x86_64')
+url="https://github.com/rkestt/noedm"
+license=('GPL-3.0-or-later')
+depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'openssl' 'librsvg')
+makedepends=('cargo' 'rust' 'nodejs' 'pnpm')
+source=("https://github.com/rkestt/noedm/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('a16084544085e017281cb2aefa90c7ff6e0122927e0506cbad6ab59c68e77775')
+
+build() {
+  cd "${pkgname}-${pkgver}"
+  pnpm install --frozen-lockfile
+  pnpm tauri build --no-bundle
+}
+
+package() {
+  cd "${pkgname}-${pkgver}"
+  install -Dm755 "src-tauri/target/release/edm" "${pkgdir}/usr/bin/noedm"
+  install -Dm644 "src-tauri/icons/icon.png" "${pkgdir}/usr/share/icons/hicolor/512x512/apps/noedm.png"
+  install -Dm644 /dev/null "${pkgdir}/usr/share/applications/noedm.desktop"
+  cat > "${pkgdir}/usr/share/applications/noedm.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=NoedM
+Comment=Not Original Epic Download Manager
+Exec=noedm
+Icon=noedm
+Categories=Game;Utility;
+Terminal=false
+StartupWMClass=edm
+DESKTOP
+}

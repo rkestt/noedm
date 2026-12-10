@@ -1,0 +1,20 @@
+pkgbase = noedm
+	pkgdesc = NoedM — Not Original Epic Download Manager: bandwidth-limited Epic Games downloads on Linux (Heroic companion, Tauri/Rust)
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/rkestt/noedm
+	arch = x86_64
+	license = GPL-3.0-or-later
+	makedepends = cargo
+	makedepends = rust
+	makedepends = nodejs
+	makedepends = pnpm
+	depends = webkit2gtk-4.1
+	depends = gtk3
+	depends = libayatana-appindicator
+	depends = openssl
+	depends = librsvg
+	source = https://github.com/rkestt/noedm/archive/refs/tags/v0.1.0.tar.gz
+	sha256sums = a16084544085e017281cb2aefa90c7ff6e0122927e0506cbad6ab59c68e77775
+
+pkgname = noedm
